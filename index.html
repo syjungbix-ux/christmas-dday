@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Christmas D-day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #0f2a3d; color: #f4f8ff; font-family: 'Malgun Gothic', 'Segoe UI', sans-serif; }
+  .wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .label { font-size: 13px; color: #b9d0e6; letter-spacing: 1px; }
+  .dday { font-family: Georgia, serif; font-weight: bold; font-size: 54px; line-height: 1.1; margin: 4px 0; }
+  .clock { font-family: Consolas, monospace; font-size: 28px; color: #f6c244; letter-spacing: 2px; }
+  .units { font-size: 11px; color: #b9d0e6; margin-top: 2px; }
+  .done { font-family: Georgia, serif; font-size: 30px; color: #f6c244; }
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="label" id="label">크리스마스까지</div>
+  <div class="dday" id="dday">D-0</div>
+  <div class="clock" id="clock">00:00:00</div>
+  <div class="units" id="units">시 · 분 · 초</div>
+</div>
+<script src="https://cdn.jsdelivr.net/gh/tableau/extensions-api@main/lib/tableau.extensions.1.latest.min.js"></script>
+<script>
+  // 목표 시각: 올해 12월 25일 00:00 (이미 지났으면 내년)
+  function target() {
+    var now = new Date(), y = now.getFullYear();
+    var t = new Date(y, 11, 25, 0, 0, 0);
+    var endOfDay = new Date(y, 11, 26, 0, 0, 0);
+    if (now >= endOfDay) t = new Date(y + 1, 11, 25, 0, 0, 0);
+    return t;
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function tick() {
+    var now = new Date(), t = target();
+    var ms = t - now;
+    if (ms <= 0) {  // 12/25 당일
+      document.getElementById('root').innerHTML = '<div class="done">Merry Christmas!</div><div class="units">오늘은 크리스마스예요</div>';
+      return;
+    }
+    var s = Math.floor(ms / 1000), d = Math.floor(s / 86400); s -= d * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600; var m = Math.floor(s / 60); s -= m * 60;
+    document.getElementById('dday').textContent = 'D-' + d;
+    document.getElementById('clock').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+  }
+  function start() { tick(); setInterval(tick, 1000); }
+  // Tableau 안에서는 초기화 후 시작, 일반 브라우저에서 열어도 동작하도록 실패해도 시작
+  if (window.tableau && tableau.extensions) {
+    tableau.extensions.initializeAsync().then(start, start);
+  } else { start(); }
+</script>
+</body>
+</html>
