@@ -7,19 +7,16 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000000; color: #f4f8ff; font-family: 'Malgun Gothic', 'Segoe UI', sans-serif; }
   .wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .label { font-size: 13px; color: #b9d0e6; letter-spacing: 1px; }
-  .dday { font-family: Georgia, serif; font-weight: bold; font-size: 54px; line-height: 1.1; margin: 4px 0; }
-  .clock { font-family: Consolas, monospace; font-size: 28px; color: #f6c244; letter-spacing: 2px; }
-  .units { font-size: 11px; color: #b9d0e6; margin-top: 2px; }
+  .line { white-space: nowrap; font-size: min(3.6vw, 34px); }
+  .dd { font-family: Georgia, serif; font-weight: bold; color: #f4f8ff; }
+  .ck { font-family: 'Malgun Gothic', Consolas, monospace; color: #f6c244; margin-left: 0.2em; }
+  .units { font-size: 12px; color: #b9d0e6; margin-top: 2px; }
   .done { font-family: Georgia, serif; font-size: 30px; color: #f6c244; }
 </style>
 </head>
 <body>
 <div class="wrap" id="root">
-  <div class="label" id="label">크리스마스까지</div>
-  <div class="dday" id="dday">D-0</div>
-  <div class="clock" id="clock">00:00:00</div>
-  <div class="units" id="units">시 · 분 · 초</div>
+  <div class="line" id="line"><span class="dd" id="dday">D-0</span> <span class="ck" id="clock">00시 : 00분 : 00초</span></div>
 </div>
 <script src="https://cdn.jsdelivr.net/gh/tableau/extensions-api@main/lib/tableau.extensions.1.latest.min.js"></script>
 <script>
@@ -42,7 +39,7 @@
     var s = Math.floor(ms / 1000), d = Math.floor(s / 86400); s -= d * 86400;
     var h = Math.floor(s / 3600); s -= h * 3600; var m = Math.floor(s / 60); s -= m * 60;
     document.getElementById('dday').textContent = 'D-' + d;
-    document.getElementById('clock').textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+    document.getElementById('clock').textContent = pad(h) + '시 : ' + pad(m) + '분 : ' + pad(s) + '초';
   }
   function start() { tick(); setInterval(tick, 1000); }
   // Tableau 안에서는 초기화 후 시작, 일반 브라우저에서 열어도 동작하도록 실패해도 시작
