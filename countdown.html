@@ -42,10 +42,10 @@
     document.getElementById('clock').textContent = pad(h) + '시 : ' + pad(m) + '분 : ' + pad(s) + '초';
   }
   function start() { tick(); setInterval(tick, 1000); }
-  // Tableau 안에서는 초기화 후 시작, 일반 브라우저에서 열어도 동작하도록 실패해도 시작
-  if (window.tableau && tableau.extensions) {
-    tableau.extensions.initializeAsync().then(start, start);
-  } else { start(); }
+  // 태블로 신호를 기다리지 않고 바로 시작 (Tableau Public 웹 페이지 개체에서도 동작)
+  start();
+  // 확장 프로그램으로 쓸 때를 위해 초기화는 따로 시도 (실패/무응답이어도 시계에는 영향 없음)
+  try { if (window.tableau && tableau.extensions) { tableau.extensions.initializeAsync().catch(function(){}); } } catch (e) {}
 </script>
 </body>
 </html>
