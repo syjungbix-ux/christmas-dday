@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>태양계 재생</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #f4f8ff; font-family: 'Malgun Gothic', 'Segoe UI', sans-serif; }
+  .bar { height: 100%; box-sizing: border-box; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  button { background: #26262a; color: #f6c244; border: 1px solid #555; border-radius: 6px; font-size: 20px; width: 56px; height: 40px; cursor: pointer; }
+  button:hover { background: #3a3a40; }
+  select { background: #26262a; color: #f4f8ff; border: 1px solid #555; border-radius: 6px; height: 40px; font-size: 14px; }
+  .day { font-family: Georgia, serif; font-size: 18px; color: #f4f8ff; }
+  .msg { font-size: 11px; color: #b9d0e6; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="row">
+    <button id="play" title="재생 / 일시정지">▶</button>
+    <button id="reset" title="처음으로">⏮</button>
+    <select id="speed" title="재생 속도">
+      <option value="400">느리게</option>
+      <option value="200" selected>보통</option>
+      <option value="80">빠르게</option>
+    </select>
+    <span class="day" id="day">경과일 0일</span>
+  </div>
+  <div class="msg" id="msg">준비 중...</div>
+</div>
+<script src="/tableau.extensions.1.latest.min.js"></script>
+<script>
+  var MAX = 760, STEP = 8;          // 데이터: 경과일 0~760일, 8일 간격(96프레임)
+  var param = null, playing = false, cur = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function show() { $('day').textContent = '경과일 ' + cur + '일 (약 ' + (cur / 365.25).toFixed(1) + '년)'; }
+  async function setDay(v) {
+    cur = v; show();
+    if (!param) return;
+    try { await param.changeValueAsync(v); } catch (e) { $('msg').textContent = '값 변경 실패: ' + e.message; playing = false; $('play').textContent = '▶'; }
+  }
+  async function loop() {
+    while (playing) {
+      var nxt = cur + STEP; if (nxt > MAX) nxt = 0;
+      await setDay(nxt);
+      await sleep(Number($('speed').value));
+    }
+  }
+  $('play').onclick = function () {
+    if (!param) { $('msg').textContent = '태블로 대시보드 안에서만 재생돼요.'; return; }
+    playing = !playing; $('play').textContent = playing ? '⏸' : '▶';
+    if (playing) loop();
+  };
+  $('reset').onclick = function () { playing = false; $('play').textContent = '▶'; setDay(0); };
+  if (window.tableau && tableau.extensions) {
+    tableau.extensions.initializeAsync().then(async function () {
+      var ps = await tableau.extensions.dashboardContent.dashboard.getParametersAsync();
+      param = ps.find(function (p) { return p.name.indexOf('경과일') >= 0; });
+      if (!param) { $('msg').textContent = "매개변수 '경과일'을 찾지 못했어요."; return; }
+      cur = Number(param.currentValue.value); show();
+      param.addEventListener(tableau.TableauEventType.ParameterChanged, function (ev) {
+        ev.getParameterAsync().then(function (p) { if (!playing) { cur = Number(p.currentValue.value); show(); } });
+      });
+      $('msg').textContent = '▶ 를 누르면 행성이 공전·자전해요';
+    }, function (e) { $('msg').textContent = '확장 프로그램 초기화 실패: ' + e; });
+  } else { $('msg').textContent = '태블로 밖에서 열었어요 (미리보기)'; }
+</script>
+</body>
+</html>
